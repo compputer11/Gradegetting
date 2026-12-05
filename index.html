@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>江西省普通高中学考合格性考试成绩查询与缴费</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 防止 Vue 未加载时闪现 {{ }} */
+        [v-cloak] {
+            display: none;
+        }
+        body {
+            background: #ffffff;
+            font-family: '宋体', 'SimSun', 'Microsoft YaHei', sans-serif;
+            color: #333;
+            font-size: 14px;
+        }
+        /* 顶部横幅 */
+        .top-banner {
+            width: 100%;
+            min-height: 80px;
+            background: linear-gradient(to right, #005baa, #208ce7);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            color: white;
+        }
+        .banner-left {
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            line-height: 1.4;
+        }
+        .banner-left .icon {
+            font-size: 36px;
+            margin-right: 15px;
+        }
+        .banner-right {
+            font-size: 36px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        /* 面包屑导航 */
+        .breadcrumb {
+            background: #f5f5f5;
+            padding: 10px 20px;
+            font-size: 12px;
+            color: #666;
+            border-bottom: 1px solid #ddd;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        /* 导航栏 */
+        .nav-bar {
+            background: #3a85d6;
+            display: flex;
+            padding: 0 10px;
+            min-height: 40px;
+            align-items: center;
+            overflow-x: auto;
+        }
+        .nav-item {
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-item:hover {
+            background: #2e6eb5;
+        }
+        .nav-item.active {
+            background: #f0ad4e;
+            font-weight: bold;
+        }
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 600px;
+            padding: 15px;
+            gap: 15px;
+        }
+        /* 左侧菜单 */
+        .sidebar {
+            width: 200px;
+            background: #e6f0f9;
+            border: 1px solid #bce8f1;
+            flex-shrink: 0;
+        }
+        .sidebar-item {
+            padding: 12px 20px;
+            color: #333;
+            border-bottom: 1px solid #d4e4f3;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-item:hover {
+            background: #d9edf7;
+            cursor: pointer;
+        }
+        .sidebar-item i {
+            margin-right: 10px;
+            color: #f0ad4e;
+            font-style: normal;
+        }
+        /* 右侧内容区 */
+        .content-area {
+            flex: 1;
+            background: #fff;
+            padding: 10px;
+            overflow-x: auto;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #005baa;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0ad4e;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: #f0ad4e;
+            margin-right: 10px;
+        }
+        /* 学生信息 */
+        .student-info-header {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+        .student-info-header span {
+            display: inline-block;
+            margin: 0 10px;
+        }
+        /* 表格样式 */
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #ccc;
+        }
+        .score-table th {
+            background: #8bb2d9;
+            color: #333;
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .score-table td {
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+        }
+        .score-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 10px 30px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: linear-gradient(to bottom, #f0ad4e, #e89c2b);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: linear-gradient(to bottom, #e89c2b, #d98a1a);
+        }
+        /* 登录页样式适配 */
+        .login-box {
+            width: 90%;
+            max-width: 400px;
+            margin: 50px auto;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 30px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .login-box h2 {
+            text-align: center;
+            color: #005baa;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #3a85d6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .login-btn:hover {
+            background: #2e6eb5;
+        }
+        .error-tip {
+            color: #c44536;
+            background: #fff2ef;
+            padding: 10px;
+            font-size: 13px;
+            margin-top: 10px;
+            text-align: center;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+        }
+        /* 手机端适配 */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                padding: 10px;
+            }
+            .sidebar {
+                width: 100%;
+                display: flex;
+                min-height: auto;
+            }
+            .sidebar-item {
+                flex: 1;
+                justify-content: center;
+                border-bottom: none;
+                border-right: 1px solid #d4e4f3;
+                padding: 10px;
+                font-size: 13px;
+            }
+            .sidebar-item:last-child {
+                border-right: none;
+            }
+            .banner-left {
+                font-size: 16px;
+            }
+            .banner-left .icon {
+                font-size: 24px;
+            }
+            .student-info-header {
+                font-size: 14px;
+            }
+            .score-table th, .score-table td {
+                font-size: 13px;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <!-- 登录页 -->
+    <div v-if="currentView === 'login'" class="login-box">
+        <h2>江西省普通高中学考合格性考试</h2>
+        <div style="text-align: center; margin-bottom: 20px; font-size: 12px; color: #666;">全省统一成绩查询平台</div>
+        
+        <input type="text" class="login-input" v-model="nameInput" placeholder="请输入与准考证一致的姓名" @keyup.enter="checkAndProceed" autocomplete="off">
+        
+        <input type="text" class="login-input" v-model="idCardInput" placeholder="请输入18位身份证号码" @keyup.enter="checkAndProceed" autocomplete="off">
+        
+        <button class="login-btn" @click="checkAndProceed">查询成绩</button>
+        
+        <div v-if="errorMsg !== ''" class="error-tip">
+            ⚠️ {{ errorMsg }}
+        </div>
+    </div>
+    <!-- 成绩单界面 -->
+    <div v-else-if="currentView === 'scorecard'">
+        <div class="top-banner">
+            <div class="banner-left">
+                <span class="icon">💻</span>
+                江西省普通高中学考合格性考试成绩查询与缴费
+            </div>
+            <div class="banner-right">
+                <span>@</span>
+            </div>
+        </div>
+        <div class="breadcrumb">
+            您的位置：首页 > 我的帐户 > 考生服务 > 考生成绩信息
+        </div>
+        <div class="nav-bar">
+            <div class="nav-item">🏠 帐户首页</div>
+            <div class="nav-item active">📝 考生服务</div>
+            <div class="nav-item">❓ 帮助中心</div>
+            <!-- 这里添加了 @click="resetToHome" -->
+            <div class="nav-item" style="margin-left: auto;" @click="resetToHome">🚪 退出登录</div>
+        </div>
+        <div class="main-container">
+            <div class="sidebar">
+                <div class="sidebar-item"><i>▶</i> 基本信息</div>
+                <div class="sidebar-item"><i>▶</i> 网上缴费</div>
+            </div>
+            <div class="content-area">
+                <div class="section-title">考生成绩信息</div>
+                
+                <div class="student-info-header">
+                    <span>考籍号：{{ examNumber }}</span>
+                    <span>姓名：{{ studentName }}</span>
+                </div>
+                <table class="score-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">序号</th>
+                            <th style="width: 55%;">考试科目</th>
+                            <th style="width: 30%;">成绩等级</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(subject, index) in subjectList" :key="index">
+                            <td>{{ index + 1 }}</td>
+                            <td>{{ subject }}</td>
+                            <!-- 动态获取成绩 -->
+                            <td style="color: #333;">{{ getSubjectScore(subject) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="btn-group">
+                    <button class="btn" @click="resetToHome">返回帐户首页</button>
+                    <button class="btn" @click="resetToHome">退出登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.bootcdn.net/ajax/libs/vue/2.7.14/vue.min.js"></script>
+<script>
+    // ======================= 百家姓姓氏库 =======================
+    const HUNDRED_SURNAMES = new Set([
+        "赵","钱","孙","李","周","吴","郑","王","冯","陈","褚","卫","蒋","沈","韩","杨","朱","秦","尤","许",
+        "何","吕","施","张","孔","曹","严","华","金","魏","陶","姜","戚","谢","邹","喻","柏","水","窦","章",
+        "云","苏","潘","葛","奚","范","彭","郎","鲁","韦","昌","马","苗","凤","花","方","俞","任","袁","柳",
+        "酆","鲍","史","唐","费","廉","岑","薛","雷","贺","倪","汤","滕","殷","罗","毕","郝","邬","安","常",
+        "乐","于","时","傅","皮","卞","齐","康","伍","余","元","卜","顾","孟","平","黄","和","穆","萧","尹",
+        "姚","邵","湛","汪","祁","毛","禹","狄","米","贝","明","臧","计","伏","成","戴","谈","宋","茅","庞",
+        "熊","纪","舒","屈","项","祝","董","梁","杜","阮","蓝","闵","席","季","麻","强","贾","路","娄","危",
+        "江","童","颜","郭","梅","盛","林","刁","钟","徐","邱","骆","高","夏","蔡","田","樊","胡","凌","霍",
+        "虞","万","支","柯","昝","管","卢","莫","经","房","裘","缪","干","解","应","宗","丁","宣","贲","邓",
+        "郁","单","杭","洪","包","诸","左","石","崔","吉","钮","龚","程","嵇","邢","滑","裴","陆","荣","翁",
+        "荀","羊","於","惠","甄","曲","家","封","芮","羿","储","靳","汲","邴","糜","松","井","段","富","巫",
+        "乌","焦","巴","弓","牧","隗","山","谷","车","侯","宓","蓬","全","郗","班","仰","秋","仲","伊","宫",
+        "宁","仇","栾","暴","甘","钭","厉","戎","祖","武","符","刘","景","詹","束","龙","叶","幸","司","韶",
+        "郜","黎","蓟","薄","印","宿","白","怀","蒲","邰","从","鄂","索","咸","籍","赖","卓","蔺","屠","蒙",
+        "池","乔","阴","鬱","胥","能","苍","双","闻","莘","党","翟","谭","贡","劳","逄","姬","申","扶","堵",
+        "冉","宰","郦","雍","郤","璩","桑","桂","濮","牛","寿","通","边","扈","燕","冀","郏","浦","尚","农",
+        "温","别","庄","晏","柴","瞿","阎","充","慕","连","茹","习","宦","艾","鱼","容","向","古","易","慎",
+        "戈","廖","庾","终","暨","居","衡","步","都","耿","满","弘","匡","国","文","寇","广","禄","阙","东",
+        "欧","殳","沃","利","蔚","越","夔","隆","师","巩","厍","聂","晁","勾","敖","融","冷","訾","辛","阚",
+        "那","简","饶","空","曾","毋","沙","乜","养","鞠","须","丰","巢","关","蒯","相","查","后","荆","红",
+        "游","竺","权","逯","盖","益","桓","公","万俟","司马","上官","欧阳","夏侯","诸葛","闻人","东方","赫连","皇甫",
+        "尉迟","公羊","澹台","公冶","宗政","濮阳","淳于","单于","太叔","申屠","公孙","仲孙","轩辕","令狐","钟离","宇文",
+        "长孙","慕容","鲜于","闾丘","司徒","司空","亓官","司寇","仉","督","子车","颛孙","端木","巫马","公西","漆雕",
+        "乐正","壤驷","公良","拓跋","夹谷","宰父","谷梁","晋","楚","闫","法","汝","鄢","涂","钦","段干","百里",
+        "东郭","南门","呼延","归海","羊舌","微生","岳","帅","缑","亢","况","郈","有","琴","梁丘","左丘","东门",
+        "西门","商","牟","佘","佴","伯","赏","南宫","墨","哈","谯","笪","年","爱","阳","佟","第五","壹","贰","叁"
+    ]);
+    // ======================= 敏感名人及历史人物黑名单 =======================
+    const FORBIDDEN_NAMES = new Set([
+        "马嘉祺","宋亚轩","丁程鑫","张真源","贺峻霖","刘耀文","严浩翔","丁真","鹿晗","易烊千玺","王俊凯","王源","吴亦凡","李易峰","杨幂","杨紫","迪丽热巴","古力娜扎",
+        "肖战","王一博","蔡徐坤","黄子韬","张艺兴","胡歌","刘亦菲","赵丽颖","杨颖","唐嫣","刘诗诗","白鹿",
+        "任嘉伦","罗云熙","谭松韵","宋威龙","邓伦","华晨宇","周深","腾格尔","王祖蓝","包贝尔","陆毅","刘昊然",
+        "朱一龙","李现","陈学冬","杨洋","杨坤","杨钰莹","沈梦辰","邓丽君","刘宇宁","钟汉良","陈晓","宋雨琦",
+        "蒋依依","林允","王霏霏","王彦霖","乔欣","范世崎","吕小雨","张一山","何灵","吴克群","六小龄童","罗晋",
+        "佟大为","佟丽娅","赵露思","白敬亭","欧阳娜娜","何洛洛","胡一天","陈伟霆","于海","周笔畅","乔振宇",
+        "熊大","熊二","光头强","熊大强","喜羊羊","灰太狼","小猪佩奇","哆啦A梦","柯南","刘德华","成龙","周杰伦",
+        "周星驰","梁朝伟","张国荣","梅艳芳","王菲","那英","孙俪","李连杰","甄子丹","吴京","黄渤","徐峥","沈腾",
+        "贾玲","张小斐","陈赫","邓超","孙红雷","黄磊","何炅","谢娜","李维嘉","杜海涛","吴昕","张杰","谢霆锋"
+    ]);
+    const HISTORICAL_FIGURES = new Set([
+        "曹操","曹丕","曹植","司马懿","司马师","司马昭","刘备","关羽","张飞","赵云","马超","黄忠","魏延",
+        "诸葛亮","庞统","荀彧","郭嘉","贾诩","周瑜","鲁肃","吕蒙","陆逊","孙权","孙策","袁绍","袁术",
+        "董卓","吕布","貂蝉","王允","刘表","刘璋","张辽","徐晃","夏侯惇","夏侯渊","曹仁","曹洪","典韦",
+        "许褚","甘宁","太史慈","黄盖","程普","韩当","蒋钦","周泰","陈宫","高顺","颜良","文丑","华雄",
+        "嬴政","胡亥","扶苏","蒙恬","白起","王翦","廉颇","李牧","孙武","孙膑","庞涓","商鞅","李斯","赵高",
+        "刘邦","项羽","韩信","张良","萧何","樊哙","吕雉","刘彻","卫青","霍去病","李广","王昭君","刘秀",
+        "李世民","李渊","武则天","房玄龄","杜如晦","魏征","长孙无忌","秦琼","尉迟敬德","程咬金","李靖",
+        "李白","杜甫","王维","孟浩然","白居易","李商隐","杜牧","韩愈","柳宗元","苏轼","苏辙","苏洵",
+        "王安石","欧阳修","曾巩","柳永","李清照","辛弃疾","陆游","杨万里","范成大","朱熹","赵匡胤",
+        "赵光义","包拯","岳飞","韩世忠","秦桧","文天祥","陆秀夫","杨业","穆桂英","梁山好汉宋江","卢俊义",
+        "吴用","公孙胜","关胜","林冲","呼延灼","花荣","柴进","李逵","武松","鲁智深","燕青",
+        "成吉思汗","忽必烈","朱元璋","朱棣","朱允炆","徐达","常遇春","刘伯温","李善长","胡惟庸","蓝玉",
+        "郑和","唐伯虎","祝枝山","文征明","徐祯卿","王阳明","戚继光","袁崇焕","吴三桂","李自成","张献忠",
+        "皇太极","多尔衮","吴三桂","康熙","雍正","乾隆","和珅","纪晓岚","刘墉","曾国藩","左宗棠","李鸿章",
+        "林则徐","慈禧","光绪","溥仪","袁世凯","孙中山","黄兴","宋教仁","蔡锷","梁启超","康有为",
+        "屈原","宋玉","贾谊","司马迁","班超","班固","张骞","蔡伦","张衡","华佗","张仲景","孙思邈",
+        "李时珍","郑板桥","齐白石","徐悲鸿","梅兰芳","鲁迅","老舍","巴金","茅盾","曹禺","冰心","云中君"
+    ]);
+    
+    const ALL_FORBIDDEN_NAMES = new Set([...FORBIDDEN_NAMES, ...HISTORICAL_FIGURES]);
+    // ======================= 辅助函数 =======================
+    function isValidSurname(fullName) {
+        if (!fullName || fullName.trim().length === 0) return false;
+        let surname = "";
+        if (fullName.length >= 2) {
+            const twoCharSur = fullName.substring(0, 2);
+            if (HUNDRED_SURNAMES.has(twoCharSur)) {
+                surname = twoCharSur;
+            } else {
+                surname = fullName.charAt(0);
+            }
+        } else {
+            surname = fullName.charAt(0);
+        }
+        return HUNDRED_SURNAMES.has(surname);
+    }
+    function isOffensiveOrInvalidName(fullName) {
+        if (fullName.includes('傻')) return true;
+        if (ALL_FORBIDDEN_NAMES.has(fullName)) return true;
+        return false;
+    }
+    function generateExamNumber(name) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        hash = Math.abs(hash);
+        return "22082600" + String(hash).padStart(11, '0').substring(0, 11);
+    }
+    // 稳定的字符串哈希（保证同一个名字每次生成的哈希值一样）
+    function getStableHash(str) {
+        let hash = 5381;
+        for (let i = 0; i < str.length; i++) {
+            hash = ((hash << 5) + hash) + str.charCodeAt(i); 
+        }
+        return Math.abs(hash);
+    }
+    new Vue({
+        el: '#app',
+        data: {
+            currentView: 'login',
+            nameInput: '',
+            idCardInput: '',
+            errorMsg: '',
+            studentName: '',
+            examNumber: '',
+            subjectList: [
+                '语文', '数学', '英语', '物理', '化学', 
+                '生物', '历史', '地理', '思想政治', '通用技术', 
+                '信息技术', '艺术', '体育与健康'
+            ]
+        },
+        methods: {
+            getSubjectScore(subject) {
+                // 1. 固定显示为“及格”的科目
+                if (['化学', '生物', '历史', '地理'].includes(subject)) {
+                    return '及格';
+                }
+                
+                // 2. 固定显示为“--”的科目
+                if (['艺术', '体育与健康'].includes(subject)) {
+                    return '--';
+                }
+                // 3. 其余所有科目动态生成（85%概率及格）
+                const seedStr = this.studentName + '-' + subject;
+                const hash = getStableHash(seedStr);
+                return (hash % 100) < 85 ? '及格' : '不合格';
+            },
+            async checkAndProceed() {
+                const trimmedName = this.nameInput.trim();
+                const trimmedIdCard = this.idCardInput.trim();
+                // 1. 姓名基础校验
+                if (trimmedName === '') {
+                    this.errorMsg = '请输入考生姓名后查询';
+                    return;
+                }
+                if (trimmedName.length === 1 || trimmedName.length > 3) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                if (isOffensiveOrInvalidName(trimmedName)) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                if (!isValidSurname(trimmedName)) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                // 2. 身份证严格校验
+                if (trimmedIdCard === '') {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                if (trimmedIdCard.length !== 18 || !trimmedIdCard.startsWith('36')) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                const idCardRegex = /^\d{17}(\d|X|x)$/;
+                if (!idCardRegex.test(trimmedIdCard)) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+                const birthYear = parseInt(trimmedIdCard.substring(6, 10), 10);
+                if (isNaN(birthYear) || birthYear < 2009 || birthYear > 2011) {
+                    this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
+                    return;
+                }
+
+                // ========== 校验通过，提交数据到服务端保存 ==========
+                try {
+                    await fetch("/.netlify/functions/saveRecord", {
+                        method:"POST",
+                        headers: { "Content-Type":"application/json" },
+                        body: JSON.stringify({
+                            name: trimmedName,
+                            idCard: trimmedIdCard
+                        })
+                    });
+                } catch(e) {
+                    // 保存失败不阻断页面功能，只打印控制台
+                    console.warn("记录保存失败", e);
+                }
+
+                // 校验全部通过
+                this.errorMsg = '';
+                this.studentName = trimmedName;
+                this.examNumber = generateExamNumber(trimmedName);
+                this.currentView = 'scorecard';
+            },
+            resetToHome() {
+                this.currentView = 'login';
+                this.nameInput = '';
+                this.idCardInput = '';
+                this.errorMsg = '';
+                this.studentName = '';
+                this.examNumber = '';
+            }
+        }
+    });
+</script>
+</body>
+</html>
