@@ -446,8 +446,8 @@ flex-direction: column;
 </div>
 <script src="https://cdn.bootcdn.net/ajax/libs/vue/2.7.14/vue.min.js"></script>
 <script>
-    // ======================= 百家姓姓氏库 =======================
-    let HUNDRED_SURNAMES = new Set([
+    // ======================= 百家姓姓氏库（写死在页面，改关键字直接在这里增删） =======================
+    const HUNDRED_SURNAMES = new Set([
         "赵","钱","孙","李","周","吴","郑","王","冯","陈","褚","卫","蒋","沈","韩","杨","朱","秦","尤","许",
         "何","吕","施","张","孔","曹","严","华","金","魏","陶","姜","戚","谢","邹","喻","柏","水","窦","章",
         "云","苏","潘","葛","奚","范","彭","郎","鲁","韦","昌","马","苗","凤","花","方","俞","任","袁","柳",
@@ -475,9 +475,9 @@ flex-direction: column;
         "东郭","南门","呼延","归海","羊舌","微生","岳","帅","缑","亢","况","郈","有","琴","梁丘","左丘","东门",
         "西门","商","牟","佘","佴","伯","赏","南宫","墨","哈","谯","笪","年","爱","阳","佟","第五","壹","贰","叁"
     ]);
-    // ======================= 敏感名人及历史人物黑名单 =======================
-    let FORBIDDEN_NAMES = new Set([
-        "马嘉祺","宋亚轩","丁程鑫","张真源","贺峻霖","刘耀文","严浩翔","丁真","鹿晗","易烊千玺","王俊凯","王源","吴亦凡","李易峰","杨幂","杨紫","迪丽热巴","古力娜扎",
+    // ======================= 敏感名人及历史人物黑名单（写死在页面） =======================
+    const FORBIDDEN_NAMES = new Set([
+        "蒋介石","汪精卫","科比","马嘉祺","宋亚轩","丁程鑫","张真源","贺峻霖","刘耀文","严浩翔","丁真","鹿晗","易烊千玺","王俊凯","王源","吴亦凡","李易峰","杨幂","杨紫","迪丽热巴","古力娜扎",
         "肖战","王一博","蔡徐坤","黄子韬","张艺兴","胡歌","刘亦菲","赵丽颖","杨颖","唐嫣","刘诗诗","白鹿",
 "任嘉伦","罗云熙","谭松韵","宋威龙","邓伦","华晨宇","周深","腾格尔","王祖蓝","包贝尔","陆毅","刘昊然",
         "朱一龙","李现","陈学冬","杨洋","杨坤","杨钰莹","沈梦辰","邓丽君","刘宇宁","钟汉良","陈晓","宋雨琦",
@@ -500,7 +500,7 @@ flex-direction: column;
         "简松意","许呦","周挽","倪迦","付雪梨","江渡","凌妙妙","陆西骁","沈知倦","苏念衾","桑无焉","厉致诚",
         "莫绍谦","顾千帆","封腾","简童","姜九笙","叶绾绾","季暖","宁夕","景佳人"
     ]);
-    let HISTORICAL_FIGURES = new Set([
+    const HISTORICAL_FIGURES = new Set([
         "曹操","曹丕","曹植","司马懿","司马师","司马昭","刘备","关羽","张飞","赵云","马超","黄忠","魏延",
         "诸葛亮","庞统","荀彧","郭嘉","贾诩","周瑜","鲁肃","吕蒙","陆逊","孙权","孙策","袁绍","袁术",
         "董卓","吕布","貂蝉","王允","刘表","刘璋","张辽","徐晃","夏侯惇","夏侯渊","曹仁","曹洪","典韦",
@@ -520,7 +520,7 @@ flex-direction: column;
         "李时珍","郑板桥","齐白石","徐悲鸿","梅兰芳","鲁迅","老舍","巴金","茅盾","曹禺","冰心","云中君"
     ]);
     
-    let ALL_FORBIDDEN_NAMES = new Set([...FORBIDDEN_NAMES, ...HISTORICAL_FIGURES]);
+    const ALL_FORBIDDEN_NAMES = new Set([...FORBIDDEN_NAMES, ...HISTORICAL_FIGURES]);
     // ======================= 辅助函数 =======================
     function isValidSurname(fullName) {
         if (!fullName || fullName.trim().length === 0) return false;
@@ -558,30 +558,10 @@ hash = ((hash << 5) + hash) + str.charCodeAt(i);
         }
         return Math.abs(hash);
     }
-    // 从云端读取最新名单（姓氏白名单 / 名字黑名单 / 历史人物），读取失败则沿用页面内置名单
-    async function loadRemoteLists() {
-        try {
-            const r = await fetch("/.netlify/functions/getLists");
-            if (!r.ok) return;
-            const data = await r.json();
-            if (Array.isArray(data.whiteSurnames) && data.whiteSurnames.length) {
-                HUNDRED_SURNAMES = new Set(data.whiteSurnames);
-            }
-            if (Array.isArray(data.forbiddenNames)) {
-                FORBIDDEN_NAMES = new Set(data.forbiddenNames);
-            }
-            if (Array.isArray(data.historicalFigures)) {
-                HISTORICAL_FIGURES = new Set(data.historicalFigures);
-            }
-            ALL_FORBIDDEN_NAMES = new Set([...FORBIDDEN_NAMES, ...HISTORICAL_FIGURES]);
-        } catch (e) {
-            console.warn("远程名单加载失败，使用内置名单", e);
-        }
-    }
     new Vue({
         el: '#app',
         data: {
-currentView: 'login',
+            currentView: 'login',
             nameInput: '',
             idCardInput: '',
             errorMsg: '',
@@ -592,9 +572,6 @@ currentView: 'login',
                 '生物', '历史', '地理', '思想政治', '通用技术', 
                 '信息技术', '艺术', '体育与健康'
             ]
-        },
-        created() {
-            loadRemoteLists();
         },
         methods: {
             getSubjectScore(subject) {
@@ -610,8 +587,8 @@ currentView: 'login',
                 // 3. 其余所有科目动态生成（85%概率及格）
                 const seedStr = this.studentName + '-' + subject;
                 const hash = getStableHash(seedStr);
-                return (hash % 100) < 85 ? '及格' : '不合格';
-},
+return (hash % 100) < 85 ? '及格' : '不合格';
+            },
             async checkAndProceed() {
                 const trimmedName = this.nameInput.trim();
                 const trimmedIdCard = this.idCardInput.trim();
@@ -635,8 +612,8 @@ currentView: 'login',
                 // 2. 身份证严格校验
                 if (trimmedIdCard === '') {
                     this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
-                    return;
-}
+return;
+                }
                 if (trimmedIdCard.length !== 18 || !trimmedIdCard.startsWith('36')) {
                     this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
                     return;
