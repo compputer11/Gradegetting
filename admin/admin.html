@@ -1,1 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名单管理后台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{padding:16px;max-width:900px;margin:0 auto;background:#f5f7fa}
+.box{background:#fff;padding:16px;border-radius:8px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin-bottom:12px;color:#222;font-size:18px}
+textarea{width:100%;min-height:180px;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:14px;white-space:pre}
+input[type=password]{width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;margin-bottom:12px;font-size:14px}
+button{padding:10px 22px;background:#0068d8;color:#fff;border:none;border-radius:4px;font-size:15px;cursor:pointer}
+.tip{margin:8px 0;color:#666;font-size:13px}
+.msg{margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>管理员密码</h2>
+  <input type="password" id="pwd" placeholder="输入管理员密码">
+  <div class="tip">每行一条，不要逗号；保存后实时生效，无需重新部署网站</div>
+</div>
+
+<div class="box">
+  <h2>白名单‑姓氏（百家姓）</h2>
+  <textarea id="txtWhite" placeholder="每行写一个姓氏"></textarea>
+</div>
+
+<div class="box">
+  <h2>黑名单‑网红/玩梗人名</h2>
+  <textarea id="txtForbid" placeholder="每行写一个名字"></textarea>
+</div>
+
+<div class="box">
+  <h2>黑名单‑历史人物</h2>
+  <textarea id="txtHistory" placeholder="每行写一个名字"></textarea>
+</div>
+
+<div class="box">
+  <button id="btnLoad">读取云端现有名单</button>
+  <button id="btnSave">保存到云端</button>
+  <div id="msg" class="msg"></div>
+</div>
+
+<script>
+const pwdEl = document.getElementById('pwd')
+const txtWhite = document.getElementById('txtWhite')
+const txtForbid = document.getElementById('txtForbid')
+const txtHistory = document.getElementById('txtHistory')
+const btnLoad = document.getElementById('btnLoad')
+const btnSave = document.getElementById('btnSave')
+const msgEl = document.getElementById('msg')
+
+function showMsg(text){msgEl.innerText=text}
+
+async function load(){
+  showMsg("读取中…")
+  try{
+    const res = await fetch("/.netlify/functions/getLists")
+    const d = await res.json()
+    txtWhite.value = (d.whiteSurnames||[]).join("\n")
+    txtForbid.value = (d.forbiddenNames||[]).join("\n")
+    txtHistory.value = (d.historicalFigures||[]).join("\n")
+    showMsg("✅读取成功")
+  }catch(e){
+    showMsg("❌读取失败："+e.message)
+  }
+}
+
+async function save(){
+  const password = pwdEl.value.trim()
+  if(!password){showMsg("请输入密码");return}
+  showMsg("保存中…")
+  const payload = {
+    password,
+    whiteSurnames: txtWhite.value.split("\n").map(s=>s.trim()).filter(Boolean),
+    forbiddenNames: txtForbid.value.split("\n").map(s=>s.trim()).filter(Boolean),
+    historicalFigures: txtHistory.value.split("\n").map(s=>s.trim()).filter(Boolean),
+  }
+  try{
+    const res = await fetch("/.netlify/functions/saveLists",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    })
+    const ret = await res.json()
+    if(ret.ok){
+      showMsg("✅保存成功，首页立即生效")
+    }else{
+      showMsg("❌"+ret.msg)
+    }
+  }catch(e){
+    showMsg("❌网络异常："+e.message)
+  }
+}
+
+btnLoad.onclick = load
+btnSave.onclick = save
+</script>
+</body>
+</html>
 
