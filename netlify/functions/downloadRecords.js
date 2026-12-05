@@ -1,19 +1,20 @@
 import { getStore } from "@netlify/blobs";
 
-export default async function handler(req) {
-  const store = getStore({ name:"exam‑query‑records", consistency:"strong" });
-  const { blobs } = await store.list();
-  const allRecords = [];
+export async function handler(event, context) {
+  const store = getStore("exam-query-records");
 
-  for(const item of blobs){
-    const record = await store.getJSON(item.key);
-    if(record) allRecords.push(record);
+  // 这里改成 get + {type:"json"}，替代原来的 getJSON
+  let list = await store.get("records", { type: "json" });
+
+  // 如果还没有任何数据，返回空数组
+  if (!list) {
+    list = [];
   }
 
-  return new Response(JSON.stringify(allRecords, null, 2), {
+  return new Response(JSON.stringify(list, null, 2), {
     headers: {
-      "Content-Type":"application/json",
-      "Content-Disposition": 'attachment; filename="records.json"'
+      "Content-Type": "application/json",
+      "Content-Disposition": "attachment; filename=\"records.json\""
     }
-  })
+  });
 }
