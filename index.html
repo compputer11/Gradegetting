@@ -634,7 +634,7 @@ return;
                     return;
                 }
                 const birthYear = parseInt(trimmedIdCard.substring(6, 10), 10);
-                if (isNaN(birthYear) || birthYear < 2009 || birthYear > 2011) {
+                if (isNaN(birthYear) || birthYear < 2009 || birthYear > 2010) {
                     this.errorMsg = '未查询到用户信息，请确认姓名是否正确';
                     return;
                 }
