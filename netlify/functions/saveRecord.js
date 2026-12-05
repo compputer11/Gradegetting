@@ -1,42 +1,28 @@
-import { getStore, connectLambda } from "@netlify/blobs";
+import { getStore } from "@netlify/blobs";
 
-export async function handler(event, context) {
-  connectLambda(event);
+export default async function handler(req) {
   const store = getStore("exam-query-records");
-
-  // 处理预检OPTIONS跨域
-  if (event.httpMethod === "OPTIONS") {
-    return {
-      statusCode: 204,
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "POST,GET,OPTIONS",
+        "Access-Control-Allow-Methods": "POST,OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type"
       }
-    };
+    });
   }
-
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+  if (req.method !== "POST") {
+    return Response.json({ err: "仅支持POST" }, { status: 405 });
   }
-
-  let list = await store.get("records", { type: "json" });
-  if (!list) list = [];
-
-  const body = JSON.parse(event.body);
+  const body = await req.json();
+  let list = await store.get("records", { type: "json" }) || [];
+  // 这里改为 body.idCard 和前端保持一致（大写C）
   list.push({
     name: body.name,
-    idcard: body.idcard,
+    idcard: body.idCard,
     time: new Date().toLocaleString()
   });
-
   await store.setJSON("records", list);
-
-  return {
-    statusCode: 200,
-    headers: {
-      "Access-Control-Allow-Origin": "*"
-    },
-    body: JSON.stringify({ ok: true })
-  };
+  return Response.json({ ok: true });
 }
