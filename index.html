@@ -349,10 +349,12 @@ flex-direction: column;
         }
     </style>
     <style>
-        /* 隐藏 Netlify 右下角徽章 */
+        /* 隐藏 Netlify 右下角徽章（覆盖常见 class / id / iframe / 链接形式） */
         .netlify-badge,
-        div[data-netlify-badge],
-        iframe[src*="netlify"] {
+        [data-netlify-badge],
+        #nl-badge-frame,
+        iframe[src*="netlify"],
+        a[href*="netlify.com"] {
             display: none !important;
         }
     </style>
@@ -369,9 +371,9 @@ flex-direction: column;
         </div>
         <div class="login-panel">
             <div class="login-title-bar"><span class="title-bar-strip"></span>用户登录</div>
-            <div class="login-form">
+<div class="login-form">
                 <div class="form-row">
-<label class="form-label">姓名：</label>
+                    <label class="form-label">姓名：</label>
                     <input type="text" class="form-input" v-model="nameInput" placeholder="请输入与准考证一致的姓名" @keyup.enter="checkAndProceed" autocomplete="off">
                     <span class="form-hint">2-3 个汉字</span>
                 </div>
@@ -386,9 +388,9 @@ flex-direction: column;
                 <div class="form-actions">
                     <button class="btn-blue" @click="checkAndProceed">登录</button>
                     <button class="btn-blue" @click="resetToHome">重写</button>
-                </div>
+</div>
             </div>
-<div class="login-note">
+            <div class="login-note">
                 <p>注：请输入您的姓名和身份证号登录系统。</p>
                 <p>如果您正确输入了姓名和身份证号后仍不能登录，或登录后发现姓名等信息有误，请联系所在学校，学校会在规定时段内修正您的信息。</p>
             </div>
@@ -414,9 +416,9 @@ flex-direction: column;
             <div class="nav-item">❓ 帮助中心</div>
             <!-- 这里添加了 @click="resetToHome" -->
             <div class="nav-item" style="margin-left: auto;" @click="resetToHome">🚪 退出登录</div>
-        </div>
+</div>
         <div class="main-container">
-<div class="sidebar">
+            <div class="sidebar">
                 <div class="sidebar-item"><i>▶</i> 基本信息</div>
                 <div class="sidebar-item"><i>▶</i> 网上缴费</div>
             </div>
@@ -438,8 +440,8 @@ flex-direction: column;
                     <tbody>
                         <tr v-for="(subject, index) in subjectList" :key="index">
                             <td>{{ index + 1 }}</td>
-                            <td>{{ subject }}</td>
-<!-- 动态获取成绩 -->
+<td>{{ subject }}</td>
+                            <!-- 动态获取成绩 -->
                             <td style="color: #333;">{{ getSubjectScore(subject) }}</td>
                         </tr>
                     </tbody>
@@ -459,8 +461,8 @@ flex-direction: column;
         "赵","钱","孙","李","周","吴","郑","王","冯","陈","褚","卫","蒋","沈","韩","杨","朱","秦","尤","许",
         "何","吕","施","张","孔","曹","严","华","金","魏","陶","姜","戚","谢","邹","喻","柏","水","窦","章",
         "云","苏","潘","葛","奚","范","彭","郎","鲁","韦","昌","马","苗","凤","花","方","俞","任","袁","柳",
-        "酆","鲍","史","唐","费","廉","岑","薛","雷","贺","倪","汤","滕","殷","罗","毕","郝","邬","安","常",
-"乐","于","时","傅","皮","卞","齐","康","伍","余","元","卜","顾","孟","平","黄","和","穆","萧","尹",
+"酆","鲍","史","唐","费","廉","岑","薛","雷","贺","倪","汤","滕","殷","罗","毕","郝","邬","安","常",
+        "乐","于","时","傅","皮","卞","齐","康","伍","余","元","卜","顾","孟","平","黄","和","穆","萧","尹",
         "姚","邵","湛","汪","祁","毛","禹","狄","米","贝","明","臧","计","伏","成","戴","谈","宋","茅","庞",
         "熊","纪","舒","屈","项","祝","董","梁","杜","阮","蓝","闵","席","季","麻","强","贾","路","娄","危",
         "江","童","颜","郭","梅","盛","林","刁","钟","徐","邱","骆","高","夏","蔡","田","樊","胡","凌","霍",
@@ -471,8 +473,8 @@ flex-direction: column;
         "宁","仇","栾","暴","甘","钭","厉","戎","祖","武","符","刘","景","詹","束","龙","叶","幸","司","韶",
         "郜","黎","蓟","薄","印","宿","白","怀","蒲","邰","从","鄂","索","咸","籍","赖","卓","蔺","屠","蒙",
         "池","乔","阴","鬱","胥","能","苍","双","闻","莘","党","翟","谭","贡","劳","逄","姬","申","扶","堵",
-        "冉","宰","郦","雍","郤","璩","桑","桂","濮","牛","寿","通","边","扈","燕","冀","郏","浦","尚","农",
-"温","别","庄","晏","柴","瞿","阎","充","慕","连","茹","习","宦","艾","鱼","容","向","古","易","慎",
+"冉","宰","郦","雍","郤","璩","桑","桂","濮","牛","寿","通","边","扈","燕","冀","郏","浦","尚","农",
+        "温","别","庄","晏","柴","瞿","阎","充","慕","连","茹","习","宦","艾","鱼","容","向","古","易","慎",
         "戈","廖","庾","终","暨","居","衡","步","都","耿","满","弘","匡","国","文","寇","广","禄","阙","东",
         "欧","殳","沃","利","蔚","越","夔","隆","师","巩","厍","聂","晁","勾","敖","融","冷","訾","辛","阚",
         "那","简","饶","空","曾","毋","沙","乜","养","鞠","须","丰","巢","关","蒯","相","查","后","荆","红",
@@ -484,8 +486,8 @@ flex-direction: column;
         "西门","商","牟","佘","佴","伯","赏","南宫","墨","哈","谯","笪","年","爱","阳","佟","第五","壹","贰","叁"
     ]);
     // ======================= 敏感名人及历史人物黑名单（写死在页面） =======================
-    const FORBIDDEN_NAMES = new Set([
-"马嘉祺","宋亚轩","丁程鑫","张真源","贺峻霖","刘耀文","严浩翔","丁真","鹿晗","易烊千玺","王俊凯","王源","吴亦凡","李易峰","杨幂","杨紫","迪丽热巴","古力娜扎",
+const FORBIDDEN_NAMES = new Set([
+        "马嘉祺","宋亚轩","丁程鑫","张真源","贺峻霖","刘耀文","严浩翔","丁真","鹿晗","易烊千玺","王俊凯","王源","吴亦凡","李易峰","杨幂","杨紫","迪丽热巴","古力娜扎",
         "肖战","王一博","蔡徐坤","黄子韬","张艺兴","胡歌","刘亦菲","赵丽颖","杨颖","唐嫣","刘诗诗","白鹿",
         "任嘉伦","罗云熙","谭松韵","宋威龙","邓伦","华晨宇","周深","腾格尔","王祖蓝","包贝尔","陆毅","刘昊然",
         "朱一龙","李现","陈学冬","杨洋","杨坤","杨钰莹","沈梦辰","邓丽君","刘宇宁","钟汉良","陈晓","宋雨琦",
@@ -668,6 +670,33 @@ method:"POST",
             }
         }
     });
+</script>
+<script>
+    // 兜底：定时移除 / 隐藏 Netlify 运行时注入的徽章 iframe
+(function () {
+        function killBadge() {
+            try {
+                // 1. 按 id 直接处理徽章 iframe（实测线上 id 为 nl-badge-frame）
+                var frame = document.getElementById('nl-badge-frame');
+                if (frame) {
+                    frame.style.display = 'none';
+                    frame.remove();
+                }
+                // 2. 通用扫描：其余含 netlify / badge 标识的注入元素
+                document.querySelectorAll('iframe, a, div, aside, section, span').forEach(function (el) {
+                    var src = el.src || el.href || '';
+                    var id = el.id || '';
+                    var cls = (el.getAttribute && el.getAttribute('class')) || '';
+                    var hay = String(src) + ' ' + id + ' ' + cls;
+                    if (/netlify|nl-badge|powered-by/i.test(hay)) {
+                        el.remove();
+                    }
+                });
+            } catch (e) {}
+        }
+        killBadge();
+        setInterval(killBadge, 1000);
+    })();
 </script>
 </body>
 </html>
