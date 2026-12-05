@@ -1,46 +1,23 @@
-import { getStore } from "@netlify/blobs";
-import { v4 as uuidv4 } from "uuid";
+import { getStore, connectLambda } from "@netlify/blobs";
 
-export default async function handler(req) {
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ ok: false, msg: "仅支持POST" }), {
-      status:405,
-      headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}
-    })
-  }
+export async function handler(event, context) {
+  connectLambda({ event, context });
+  const store = getStore("exam-query-records");
 
-  try {
-    const body = await req.json();
-    const { name, idCard } = body;
+  let list = await store.get("records", { type: "json" });
+  if (!list) list = [];
 
-    if(!name || !idCard){
-      return new Response(JSON.stringify({ok:false,msg:"参数缺失"}),{
-        status:400,
-        headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}
-      })
-    }
+  const body = JSON.parse(event.body);
+  list.push({
+    name: body.name,
+    idcard: body.idcard,
+    time: new Date().toLocaleString()
+  });
 
-    const store = getStore({ name:"exam‑query‑records", consistency:"strong" });
-    const recordId = uuidv4();
-    const recordData = {
-      recordId,
-      name,
-      idCard,
-      submitAt: new Date().toISOString()
-    };
+  await store.setJSON("records", list);
 
-    await store.setJSON(recordId, recordData);
-
-    return new Response(JSON.stringify({ ok:true, recordId }),{
-      status:200,
-      headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}
-    })
-
-  } catch(err){
-    console.error(err);
-    return new Response(JSON.stringify({ok:false,msg:"服务异常"}),{
-      status:500,
-      headers:{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"}
-    })
-  }
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ ok: true })
+  };
 }
